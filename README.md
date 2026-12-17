@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>نمایش مدل سه‌بعدی | NEXAI</title>
+<title>تست چندمدلی سه‌بعدی | NEXAI</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Vazirmatn',sans-serif;-webkit-tap-highlight-color:transparent}
@@ -68,7 +68,7 @@
 <body>
 
 <div class="top">
-  <div class="title">نمایش مدل سه‌بعدی</div>
+  <div class="title">تست چندمدلی سه‌بعدی</div>
   <div class="badge" id="topBadge">آماده</div>
 </div>
 
@@ -79,14 +79,22 @@
 
 <div class="controls">
   <div class="row">
-    <button class="btn" id="loadRobot" disabled>ربات</button>
-    <button class="btn" id="loadGun" disabled>تفنگ ۱</button>
-    <button class="btn" id="loadGun2" disabled>تفنگ ۲</button>
+    <button class="btn" id="robot1" disabled>ربات ۱ (RobotExpressive)</button>
+    <button class="btn" id="robot2" disabled>ربات ۲ (CesiumMan)</button>
+    <button class="btn" id="robot3" disabled>ربات ۳ (Soldier)</button>
     <button class="btn sec" id="toggleRotate">توقف چرخش</button>
   </div>
   <div class="row">
+    <button class="btn" id="gun1" disabled>تفنگ ۱</button>
+    <button class="btn" id="gun2" disabled>تفنگ ۲</button>
+    <button class="btn" id="gun3" disabled>تفنگ ۳</button>
+    <button class="btn" id="gun4" disabled>تفنگ ۴</button>
+    <button class="btn" id="gun5" disabled>تفنگ ۵</button>
+    <button class="btn" id="gun6" disabled>تفنگ ۶</button>
+  </div>
+  <div class="row">
     <input class="url-input" id="customUrl" placeholder="https://.../model.glb">
-    <button class="btn" id="loadCustom" disabled>بارگذاری</button>
+    <button class="btn" id="loadCustom" disabled>بارگذاری لینک</button>
   </div>
   <div id="statusLog">در حال آماده‌سازی...</div>
 </div>
@@ -207,24 +215,98 @@ function setupScene() {
 }
 
 // ============================================================
-// منابع
+// منابع ربات‌ها
 // ============================================================
-const ROBOT_URLS = [
+const ROBOT1_URLS = [
   "./robot.glb",
   "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
 ];
+const ROBOT2_URLS = [
+  "./robot2.glb",
+  "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/CesiumMan/glTF-Binary/CesiumMan.glb"
+];
+const ROBOT3_URLS = [
+  "./robot3.glb",
+  "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Soldier.glb"
+];
 
-// دو منبع مختلف برای تفنگ
+// ============================================================
+// منابع تفنگ‌ها (۶ مدل)
+// ============================================================
 const GUN1_URLS = [
   "./gun.glb",
-  "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Gun/Gun.glb"
+  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/Gun/Gun.glb"
 ];
 const GUN2_URLS = [
   "./gun2.glb",
-  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/CesiumMan/CesiumMan.glb"
+  "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb"
+];
+const GUN3_URLS = [
+  "./gun3.glb",
+  "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Box/glTF-Binary/Box.glb"
+];
+const GUN4_URLS = [
+  "./gun4.glb",
+  "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/SciFiHelmet/glTF-Binary/SciFiHelmet.glb"
+];
+const GUN5_URLS = [
+  "./gun5.glb",
+  "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/DamagedHelmet/glTF-Binary/DamagedHelmet.glb"
+];
+const GUN6_URLS = [
+  "./gun6.glb",
+  "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Avocado/glTF-Binary/Avocado.glb"
 ];
 
-function loadFromSources(urls, label) {
+// ============================================================
+// مدل تفنگ جایگزین سه‌بعدی (وقتی GLB نیست)
+// ============================================================
+function createFallbackGun() {
+  const g = new THREE.Group();
+  const matBody = new THREE.MeshStandardMaterial({ color: 0x1a2438, roughness: 0.4, metalness: 0.8 });
+  const matDark = new THREE.MeshStandardMaterial({ color: 0x0c1320, roughness: 0.5, metalness: 0.9 });
+  const matSteel = new THREE.MeshStandardMaterial({ color: 0x3a4a60, roughness: 0.3, metalness: 0.9 });
+  const matAccent = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.95), matBody);
+  g.add(body);
+
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.9), matDark);
+  rail.position.y = 0.11; g.add(rail);
+
+  const mag = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.16), matDark);
+  mag.position.set(0, -0.22, 0.1); g.add(mag);
+
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.14), matBody);
+  handle.position.set(0, -0.2, 0.36); handle.rotation.x = -0.18; g.add(handle);
+
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.85, 10), matDark);
+  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.01, -0.9); g.add(barrel);
+
+  const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.046, 0.09, 10), matSteel);
+  muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 0.01, -1.34); g.add(muzzle);
+
+  const sightBase = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.26), matDark);
+  sightBase.position.set(0, 0.16, 0); g.add(sightBase);
+  const sightFrame = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.007, 6, 16), matBody);
+  sightFrame.position.set(0, 0.24, 0); g.add(sightFrame);
+  const sightDot = new THREE.Mesh(new THREE.CircleGeometry(0.01, 8), new THREE.MeshBasicMaterial({ color: 0xff3b3b }));
+  sightDot.position.set(0, 0.24, 0.005); g.add(sightDot);
+
+  const accent = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.022, 0.8), matAccent);
+  accent.position.set(0, 0.09, 0); g.add(accent);
+
+  g.scale.set(1.8, 1.8, 1.8);
+  g.position.y = 1.0;
+  g.rotation.y = Math.PI / 4;
+
+  return g;
+}
+
+// ============================================================
+// بارگذاری و هندل مدل
+// ============================================================
+function loadFromSources(urls, label, useFallback = false) {
   if (!scene) { log('صحنه آماده نیست.', 'err'); return; }
   log(`--- ${label} ---`, 'info');
   if (currentModel) { scene.remove(currentModel); currentModel = null; mixer = null; }
@@ -234,8 +316,15 @@ function loadFromSources(urls, label) {
   let idx = 0;
   const tryNext = () => {
     if (idx >= urls.length) {
-      log(`❌ ${label}: پیدا نشد.`, 'err');
-      setBadge('ناموفق', 'err');
+      if (useFallback) {
+        currentModel = createFallbackGun();
+        scene.add(currentModel);
+        log(`⚠️ فایل GLB پیدا نشد؛ ${label} به‌صورت کد سه‌بعدی ساخته شد.`, 'warn');
+        setBadge('جایگزین', 'warn');
+      } else {
+        log(`❌ ${label}: پیدا نشد.`, 'err');
+        setBadge('ناموفق', 'err');
+      }
       return;
     }
     const url = urls[idx++];
@@ -259,10 +348,7 @@ function loadCustomUrl(url) {
   loader.load(url,
     (gltf) => handleLoaded(gltf, 'لینک', url),
     (xhr) => { if (xhr.total) setBadge(`${Math.round(xhr.loaded/xhr.total*100)}%`); },
-    () => {
-      log(`❌ لود نشد`, 'err');
-      setBadge('ناموفق', 'err');
-    }
+    () => { log(`❌ لود نشد`, 'err'); setBadge('ناموفق', 'err'); }
   );
 }
 
@@ -321,9 +407,15 @@ function handleLoaded(gltf, label, url) {
   `;
 }
 
-document.getElementById('loadRobot').onclick = () => loadFromSources(ROBOT_URLS, 'ربات');
-document.getElementById('loadGun').onclick = () => loadFromSources(GUN1_URLS, 'تفنگ ۱');
-document.getElementById('loadGun2').onclick = () => loadFromSources(GUN2_URLS, 'تفنگ ۲');
+document.getElementById('robot1').onclick = () => loadFromSources(ROBOT1_URLS, 'ربات ۱');
+document.getElementById('robot2').onclick = () => loadFromSources(ROBOT2_URLS, 'ربات ۲');
+document.getElementById('robot3').onclick = () => loadFromSources(ROBOT3_URLS, 'ربات ۳');
+document.getElementById('gun1').onclick = () => loadFromSources(GUN1_URLS, 'تفنگ ۱', true);
+document.getElementById('gun2').onclick = () => loadFromSources(GUN2_URLS, 'تفنگ ۲', true);
+document.getElementById('gun3').onclick = () => loadFromSources(GUN3_URLS, 'تفنگ ۳', true);
+document.getElementById('gun4').onclick = () => loadFromSources(GUN4_URLS, 'تفنگ ۴', true);
+document.getElementById('gun5').onclick = () => loadFromSources(GUN5_URLS, 'تفنگ ۵', true);
+document.getElementById('gun6').onclick = () => loadFromSources(GUN6_URLS, 'تفنگ ۶', true);
 document.getElementById('loadCustom').onclick = () => loadCustomUrl(document.getElementById('customUrl').value.trim());
 document.getElementById('toggleRotate').onclick = (e) => {
   autoRotate = !autoRotate;
@@ -345,10 +437,9 @@ document.getElementById('toggleRotate').onclick = (e) => {
     setupScene();
     setBadge('آماده', 'ok');
     log('مدل را انتخاب یا لینک وارد کن.', 'info');
-    document.getElementById('loadRobot').disabled = false;
-    document.getElementById('loadGun').disabled = false;
-    document.getElementById('loadGun2').disabled = false;
-    document.getElementById('loadCustom').disabled = false;
+    ['robot1','robot2','robot3','gun1','gun2','gun3','gun4','gun5','gun6','loadCustom'].forEach(id => {
+      document.getElementById(id).disabled = false;
+    });
   } catch (e) {
     setBadge('خطا', 'err');
     log('❌ ' + e.message, 'err');
