@@ -8,49 +8,61 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Vazirmatn',sans-serif;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#0a1326;color:#eef4fc}
-  canvas{display:block}
+  canvas{display:block;position:fixed;inset:0;z-index:1}
+
   .top{
     position:fixed;top:0;left:0;right:0;z-index:10;
-    padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));
-    background:rgba(10,19,38,.85);backdrop-filter:blur(10px);
+    padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));
+    background:rgba(10,19,38,.88);backdrop-filter:blur(10px);
     border-bottom:1px solid rgba(74,158,255,.2);
     display:flex;align-items:center;justify-content:space-between;gap:8px;
   }
-  .title{font-size:14px;font-weight:700;color:#7cc4ff}
-  .badge{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(74,158,255,.3);color:#b8c8e0}
-  .panel{
-    position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
-    z-index:10;background:rgba(10,18,30,.94);
-    border:1px solid rgba(74,158,255,.25);border-radius:14px;
-    padding:12px;backdrop-filter:blur(10px);
-    max-height:52vh;overflow:auto;
+  .title{font-size:13px;font-weight:700;color:#7cc4ff}
+  .badge{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid rgba(74,158,255,.3);color:#b8c8e0}
+
+  #infoBox{
+    display:none;position:fixed;top:calc(46px + env(safe-area-inset-top));left:10px;
+    z-index:12;background:rgba(10,18,30,.88);
+    border:1px solid rgba(74,158,255,.25);border-radius:10px;
+    padding:8px 10px;font-size:10.5px;line-height:1.7;
+    color:#cfe2ff;backdrop-filter:blur(8px);max-width:190px;
   }
-  .row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  #infoBox .k{color:#8fa3c4;font-size:9.5px}
+  #infoBox .v{color:#7cc4ff;font-weight:600}
+  #infoClose{
+    position:absolute;top:2px;left:2px;width:18px;height:18px;
+    border-radius:50%;background:rgba(255,255,255,.1);border:none;
+    color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+
+  .controls{
+    position:fixed;left:10px;right:10px;
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    z-index:12;display:flex;flex-direction:column;gap:6px;
+  }
+  .row{display:flex;gap:6px;flex-wrap:wrap}
   .btn{
-    padding:8px 14px;border-radius:10px;border:none;
+    padding:7px 11px;border-radius:10px;border:none;
     background:linear-gradient(135deg,#2563eb,#1e40af);
-    color:#fff;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
+    color:#fff;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
   }
   .btn:disabled{opacity:.5;cursor:not-allowed}
   .btn.sec{background:rgba(59,130,246,.15);border:1px solid rgba(96,180,255,.35);color:#b8d4ff}
   .url-input{
-    flex:1;min-width:180px;padding:8px 10px;border-radius:10px;
+    flex:1;min-width:140px;padding:7px 10px;border-radius:10px;
     border:1px solid rgba(96,180,255,.35);background:rgba(6,12,26,.85);
-    color:#eef4fc;font-family:monospace;font-size:11px;direction:ltr;outline:none;
+    color:#eef4fc;font-family:monospace;font-size:10.5px;direction:ltr;outline:none;
   }
-  .url-input:focus{border-color:#60b4ff;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
-  .status{font-size:11.5px;line-height:1.9;color:#b8c8e0;white-space:pre-wrap}
+  #statusLog{
+    max-height:64px;overflow:auto;font-size:10px;line-height:1.6;
+    color:#b8c8e0;white-space:pre-wrap;
+    background:rgba(6,12,26,.65);border-radius:8px;padding:6px 8px;
+    border:1px solid rgba(74,158,255,.15);
+  }
   .ok{color:#34d399}.err{color:#f87171}.warn{color:#fbbf24}.info{color:#7cc4ff}
-  .spinner{width:10px;height:10px;border:2px solid #4a9eff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:sp .7s linear infinite;vertical-align:middle}
+  .spinner{width:9px;height:9px;border:2px solid #4a9eff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:sp .7s linear infinite;vertical-align:middle}
   @keyframes sp{to{transform:rotate(360deg)}}
-  #infoBox{
-    display:none;position:fixed;top:calc(58px + env(safe-area-inset-top));left:12px;
-    background:rgba(10,18,30,.88);border:1px solid rgba(74,158,255,.25);
-    border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.9;
-    color:#cfe2ff;backdrop-filter:blur(8px);max-width:240px;
-  }
-  #infoBox .k{color:#8fa3c4;font-size:10px}
-  #infoBox .v{color:#7cc4ff;font-weight:600}
 </style>
 </head>
 <body>
@@ -60,24 +72,28 @@
   <div class="badge" id="topBadge">آماده</div>
 </div>
 
-<div id="infoBox"></div>
+<div id="infoBox">
+  <button id="infoClose">×</button>
+  <div id="infoContent"></div>
+</div>
 
-<div class="panel">
+<div class="controls">
   <div class="row">
-    <button class="btn" id="loadRobot" disabled>نمایش ربات</button>
-    <button class="btn" id="loadGun" disabled>نمایش تفنگ</button>
-    <button class="btn sec" id="toggleRotate">توقف چرخش خودکار</button>
+    <button class="btn" id="loadRobot" disabled>ربات</button>
+    <button class="btn" id="loadGun" disabled>تفنگ ۱</button>
+    <button class="btn" id="loadGun2" disabled>تفنگ ۲</button>
+    <button class="btn sec" id="toggleRotate">توقف چرخش</button>
   </div>
   <div class="row">
-    <input class="url-input" id="customUrl" placeholder="https://.../model.glb را اینجا پیست کن">
-    <button class="btn" id="loadCustom" disabled>بارگذاری لینک</button>
+    <input class="url-input" id="customUrl" placeholder="https://.../model.glb">
+    <button class="btn" id="loadCustom" disabled>بارگذاری</button>
   </div>
-  <div class="status" id="status">در حال آماده‌سازی...</div>
+  <div id="statusLog">در حال آماده‌سازی...</div>
 </div>
 
 <script>
 // ============================================================
-// بارگذاری کتابخانه‌ها از چند CDN
+// CDNها
 // ============================================================
 const THREE_CDNS = [
   "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
@@ -90,9 +106,11 @@ const GLTF_CDNS = [
   "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/loaders/GLTFLoader.js"
 ];
 
-const statusEl = document.getElementById('status');
+const statusEl = document.getElementById('statusLog');
 const badgeEl = document.getElementById('topBadge');
 const infoBox = document.getElementById('infoBox');
+const infoContent = document.getElementById('infoContent');
+document.getElementById('infoClose').onclick = () => infoBox.style.display = 'none';
 
 function log(html, cls = '') {
   statusEl.innerHTML += `<div class="${cls}">${html}</div>`;
@@ -102,7 +120,6 @@ function setBadge(txt, cls = '') {
   badgeEl.textContent = txt;
   badgeEl.className = 'badge ' + cls;
 }
-
 function loadScript(url) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -120,22 +137,19 @@ async function loadFirstAvailable(urls) {
 }
 
 // ============================================================
-// متغیرهای اصلی
+// صحنه
 // ============================================================
 let scene, camera, renderer, mixer = null, currentModel = null;
-let yaw = 0.6, pitch = 0.25, dist = 6, autoRotate = true;
+let yaw = 0.6, pitch = 0.25, dist = 7, autoRotate = true;
 let dragging = false, lastX = 0, lastY = 0;
 let clock = null;
 
-// ============================================================
-// صحنه
-// ============================================================
 function setupScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a1326);
 
-  camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 500);
-  camera.position.set(0, 2.2, 6);
+  camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 500);
+  camera.position.set(0, 2.2, 7);
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(innerWidth, innerHeight);
@@ -152,7 +166,7 @@ function setupScene() {
     renderer.setSize(innerWidth, innerHeight);
   });
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
   scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x223355, 0.6));
   const dl = new THREE.DirectionalLight(0xfff4dc, 1.3);
   dl.position.set(6, 12, 8);
@@ -162,9 +176,9 @@ function setupScene() {
   rim.position.set(-6, 5, -6);
   scene.add(rim);
 
-  scene.add(new THREE.GridHelper(30, 30, 0x3b82f6, 0x1e2f4d));
+  scene.add(new THREE.GridHelper(24, 24, 0x3b82f6, 0x1e2f4d));
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(30, 30),
+    new THREE.PlaneGeometry(24, 24),
     new THREE.MeshStandardMaterial({ color: 0x111d36, roughness: 0.9 })
   );
   ground.rotation.x = -Math.PI / 2;
@@ -193,20 +207,26 @@ function setupScene() {
 }
 
 // ============================================================
-// بارگذاری مدل از منابع
+// منابع
 // ============================================================
 const ROBOT_URLS = [
   "./robot.glb",
-  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb",
-  "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
+  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
 ];
-const GUN_URLS = [
-  "./gun.glb"
+
+// دو منبع مختلف برای تفنگ
+const GUN1_URLS = [
+  "./gun.glb",
+  "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Gun/Gun.glb"
+];
+const GUN2_URLS = [
+  "./gun2.glb",
+  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/CesiumMan/CesiumMan.glb"
 ];
 
 function loadFromSources(urls, label) {
   if (!scene) { log('صحنه آماده نیست.', 'err'); return; }
-  log(`--- شروع بارگذاری ${label} ---`, 'info');
+  log(`--- ${label} ---`, 'info');
   if (currentModel) { scene.remove(currentModel); currentModel = null; mixer = null; }
   infoBox.style.display = 'none';
 
@@ -214,16 +234,16 @@ function loadFromSources(urls, label) {
   let idx = 0;
   const tryNext = () => {
     if (idx >= urls.length) {
-      log(`❌ ${label}: از هیچ منبعی لود نشد.`, 'err');
+      log(`❌ ${label}: پیدا نشد.`, 'err');
       setBadge('ناموفق', 'err');
       return;
     }
     const url = urls[idx++];
-    log(`<span class="spinner"></span> تلاش: <b>${url}</b>`);
+    log(`<span class="spinner"></span> ${url}`);
     loader.load(url,
       (gltf) => handleLoaded(gltf, label, url),
-      (xhr) => { if (xhr.total) setBadge(`دانلود ${Math.round(xhr.loaded/xhr.total*100)}%`); },
-      () => { log(`❌ ناموفق: ${url}`, 'err'); tryNext(); }
+      (xhr) => { if (xhr.total) setBadge(`${Math.round(xhr.loaded/xhr.total*100)}%`); },
+      () => { log(`❌ ناموفق`, 'err'); tryNext(); }
     );
   };
   tryNext();
@@ -234,15 +254,13 @@ function loadCustomUrl(url) {
   if (!scene) { log('صحنه آماده نیست.', 'err'); return; }
   if (currentModel) { scene.remove(currentModel); currentModel = null; mixer = null; }
   infoBox.style.display = 'none';
-  log(`--- بارگذاری لینک دستی ---`, 'info');
-  log(`<span class="spinner"></span> تلاش: <b>${url}</b>`);
+  log(`--- لینک دستی ---`, 'info');
   const loader = new THREE.GLTFLoader();
   loader.load(url,
-    (gltf) => handleLoaded(gltf, 'مدل لینک', url),
-    (xhr) => { if (xhr.total) setBadge(`دانلود ${Math.round(xhr.loaded/xhr.total*100)}%`); },
-    (err) => {
-      log(`❌ ناموفق: ${url}`, 'err');
-      log('دلیل: فایل وجود ندارد، CORS مسدود کرده، یا لینک اشتباه است.', 'warn');
+    (gltf) => handleLoaded(gltf, 'لینک', url),
+    (xhr) => { if (xhr.total) setBadge(`${Math.round(xhr.loaded/xhr.total*100)}%`); },
+    () => {
+      log(`❌ لود نشد`, 'err');
       setBadge('ناموفق', 'err');
     }
   );
@@ -250,7 +268,7 @@ function loadCustomUrl(url) {
 
 function handleLoaded(gltf, label, url) {
   if (!gltf || !gltf.scene) {
-    log('پاسخ خالی بود؛ فایل معتبر نیست.', 'err');
+    log('فایل معتبر نیست.', 'err');
     setBadge('نامعتبر', 'err');
     return;
   }
@@ -289,62 +307,54 @@ function handleLoaded(gltf, label, url) {
     mixer.clipAction(clips[0]).play();
   }
 
-  log(`✅ ${label} لود شد از: ${url}`, 'ok');
+  log(`✅ ${label} لود شد`, 'ok');
   setBadge('موفق', 'ok');
 
   infoBox.style.display = 'block';
-  infoBox.innerHTML = `
+  infoContent.innerHTML = `
     <div><span class="k">مدل:</span> <span class="v">${label}</span></div>
-    <div><span class="k">مش‌ها:</span> <span class="v">${meshes}</span></div>
-    <div><span class="k">مثلث‌ها:</span> <span class="v">${Math.round(tris)}</span></div>
-    <div><span class="k">متریال‌ها:</span> <span class="v">${mats.size}</span></div>
+    <div><span class="k">مش:</span> <span class="v">${meshes}</span></div>
+    <div><span class="k">مثلث:</span> <span class="v">${Math.round(tris)}</span></div>
+    <div><span class="k">متریال:</span> <span class="v">${mats.size}</span></div>
     <div><span class="k">ابعاد:</span> <span class="v">${size.x.toFixed(1)}×${size.y.toFixed(1)}×${size.z.toFixed(1)}</span></div>
-    <div><span class="k">انیمیشن‌ها:</span> <span class="v">${clips.length ? clips.length + ' (' + clips[0].name + ')' : 'ندارد'}</span></div>
+    <div><span class="k">انیمیشن:</span> <span class="v">${clips.length ? clips.length + ' (' + clips[0].name + ')' : 'ندارد'}</span></div>
   `;
 }
 
-// دکمه‌ها
 document.getElementById('loadRobot').onclick = () => loadFromSources(ROBOT_URLS, 'ربات');
-document.getElementById('loadGun').onclick = () => loadFromSources(GUN_URLS, 'تفنگ');
+document.getElementById('loadGun').onclick = () => loadFromSources(GUN1_URLS, 'تفنگ ۱');
+document.getElementById('loadGun2').onclick = () => loadFromSources(GUN2_URLS, 'تفنگ ۲');
 document.getElementById('loadCustom').onclick = () => loadCustomUrl(document.getElementById('customUrl').value.trim());
 document.getElementById('toggleRotate').onclick = (e) => {
   autoRotate = !autoRotate;
-  e.target.textContent = autoRotate ? 'توقف چرخش خودکار' : 'شروع چرخش خودکار';
+  e.target.textContent = autoRotate ? 'توقف چرخش' : 'شروع چرخش';
 };
 
-// ============================================================
-// راه‌اندازی اولیه
-// ============================================================
 (async function init() {
   statusEl.innerHTML = '';
   setBadge('بارگذاری کتابخانه');
   try {
     await loadFirstAvailable(THREE_CDNS);
-    log('✅ Three.js آماده', 'ok');
     await loadFirstAvailable(GLTF_CDNS);
-    log('✅ GLTFLoader آماده', 'ok');
   } catch (e) {
     setBadge('خطا', 'err');
     log('❌ کتابخانه‌ها لود نشدند.', 'err');
     return;
   }
-
   try {
     setupScene();
     setBadge('آماده', 'ok');
-    log('مدل مورد نظر را انتخاب کن یا لینک دلخواه را وارد کن.', 'info');
+    log('مدل را انتخاب یا لینک وارد کن.', 'info');
     document.getElementById('loadRobot').disabled = false;
     document.getElementById('loadGun').disabled = false;
+    document.getElementById('loadGun2').disabled = false;
     document.getElementById('loadCustom').disabled = false;
   } catch (e) {
-    setBadge('خطای صحنه', 'err');
-    log('❌ خطا در ساخت صحنه: ' + e.message, 'err');
+    setBadge('خطا', 'err');
+    log('❌ ' + e.message, 'err');
   }
 })();
 
-// ============================================================
-// حلقه رندر
-// ============================================================
 function animate() {
   if (!scene || !camera || !renderer || !clock) return;
   requestAnimationFrame(animate);
@@ -354,7 +364,7 @@ function animate() {
   camera.position.x = Math.sin(yaw) * Math.cos(pitch) * dist;
   camera.position.y = Math.sin(pitch) * dist + 1.5;
   camera.position.z = Math.cos(yaw) * Math.cos(pitch) * dist;
-  camera.lookAt(0, 1.2, 0);
+  camera.lookAt(0, 1.4, 0);
   renderer.render(scene, camera);
 }
 </script>
