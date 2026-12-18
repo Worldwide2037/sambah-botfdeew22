@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>فروشگاه ۳۰۰ مدل سه‌بعدی | NEXAI</title>
+<title>فروشگاه مدل سه‌بعدی | NEXAI</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Vazirmatn',sans-serif;-webkit-tap-highlight-color:transparent}
@@ -41,10 +41,14 @@
   .card .thumb{width:100%;height:40px;border-radius:6px;background:radial-gradient(circle at 50% 40%,rgba(59,130,246,.3),rgba(10,18,30,.9));display:flex;align-items:center;justify-content:center;margin-bottom:3px;font-size:18px}
   .card .name{font-size:8.5px;font-weight:600;color:#eef4fc;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .card .cat{font-size:7.5px;color:#7cc4ff;margin-top:1px}
+  .card .del{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:rgba(239,68,68,.85);border:none;color:#fff;font-size:10px;cursor:pointer;display:none;align-items:center;justify-content:center}
+  .card:hover .del{display:flex}
   .custom-row{display:flex;gap:6px;margin-top:8px;flex-shrink:0}
   .url-input{flex:1;padding:7px 10px;border-radius:10px;border:1px solid rgba(96,180,255,.35);background:rgba(6,12,26,.85);color:#eef4fc;font-family:monospace;font-size:10.5px;direction:ltr;outline:none}
   .btn{padding:7px 12px;border-radius:10px;border:none;background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
   .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.green{background:linear-gradient(135deg,#10b981,#059669)}
+  #fileInput{display:none}
   #statusLog{font-size:10px;color:#b8c8e0;line-height:1.5;margin-top:6px;max-height:22px;overflow:hidden;flex-shrink:0}
   .ok{color:#34d399}.err{color:#f87171}.warn{color:#fbbf24}.info{color:#7cc4ff}
 </style>
@@ -54,7 +58,7 @@
 <div class="topbar">
   <div class="brand">
     <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-    <span>فروشگاه ۳۰۰ مدل سه‌بعدی</span>
+    <span>فروشگاه مدل سه‌بعدی</span>
   </div>
   <div class="badge" id="topBadge">آماده</div>
 </div>
@@ -72,9 +76,17 @@
   </div>
   <div class="tabs" id="tabs"></div>
   <div class="grid" id="grid"></div>
-  <div class="custom-row"><input class="url-input" id="customUrl" placeholder="https://.../model.glb"><button class="btn" id="loadCustom">بارگذاری</button></div>
+  <div class="custom-row">
+    <button class="btn green" id="pickFromPhone" style="width:100%">📱 انتخاب فایل از گوشی (ذخیره دائمی)</button>
+  </div>
+  <div class="custom-row">
+    <input class="url-input" id="customUrl" placeholder="https://.../model.glb">
+    <button class="btn" id="loadCustom">بارگذاری لینک</button>
+  </div>
   <div id="statusLog">در حال آماده‌سازی...</div>
 </div>
+<input type="file" id="fileInput" accept=".glb,.gltf" multiple>
+
 <script>
 const THREE_CDNS=["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
 const GLTF_CDNS=["https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js","https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/loaders/GLTFLoader.js"];
@@ -82,125 +94,48 @@ function loadScript(u){return new Promise((res,rej)=>{const s=document.createEle
 async function loadFirst(urls){for(const u of urls){try{await loadScript(u);return u;}catch(e){}}throw new Error('No CDN');}
 
 // ============================================================
-// سازنده کاتالوگ داخلی (۳۰۰+ مدل)
+// IndexedDB
 // ============================================================
-const THREE_BASE = 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/';
-const KHRONOS_BASE = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/';
-
-const MODELS = [];
-
-// دسته‌های پایه با چندین مدل واقعی
-const REAL_MODELS = {
-  'ربات': [
-    ['RobotExpressive', THREE_BASE+'RobotExpressive/RobotExpressive.glb'],
-    ['Robot', THREE_BASE+'Robot.glb'],
-    ['Xbot', THREE_BASE+'Xbot.glb'],
-    ['Michelle', THREE_BASE+'Michelle.glb'],
-    ['CesiumMan', KHRONOS_BASE+'CesiumMan/glTF-Binary/CesiumMan.glb'],
-    ['Soldier', THREE_BASE+'Soldier.glb'],
-    ['RiggedFigure', KHRONOS_BASE+'RiggedFigure/glTF-Binary/RiggedFigure.glb'],
-    ['RiggedSimple', KHRONOS_BASE+'RiggedSimple/glTF-Binary/RiggedSimple.glb'],
-    ['BrainStem', KHRONOS_BASE+'BrainStem/glTF-Binary/BrainStem.glb']
-  ],
-  'انسان': [
-    ['Soldier', THREE_BASE+'Soldier.glb'],
-    ['Xbot', THREE_BASE+'Xbot.glb'],
-    ['Michelle', THREE_BASE+'Michelle.glb'],
-    ['CesiumMan', KHRONOS_BASE+'CesiumMan/glTF-Binary/CesiumMan.glb'],
-    ['RiggedFigure', KHRONOS_BASE+'RiggedFigure/glTF-Binary/RiggedFigure.glb'],
-    ['RiggedSimple', KHRONOS_BASE+'RiggedSimple/glTF-Binary/RiggedSimple.glb']
-  ],
-  'تفنگ': [
-    ['Gun', THREE_BASE+'Gun/Gun.glb']
-  ],
-  'ماشین': [
-    ['Ferrari', THREE_BASE+'ferrari.glb'],
-    ['CesiumMilkTruck', KHRONOS_BASE+'CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb'],
-    ['CarConcept', KHRONOS_BASE+'CarConcept/glTF-Binary/CarConcept.glb'],
-    ['CarbonFrameBike', THREE_BASE+'CarbonFrameBike.glb'],
-    ['PrimaryIonDrive', THREE_BASE+'PrimaryIonDrive.glb']
-  ],
-  'هواپیما': [
-    ['Airplane', THREE_BASE+'airplane.glb'],
-    ['PrimaryIonDrive', THREE_BASE+'PrimaryIonDrive.glb']
-  ],
-  'هلیکوپتر': [
-    ['Helicopter', THREE_BASE+'helicopter.glb']
-  ],
-  'ساختمان': [
-    ['LittlestTokyo', THREE_BASE+'LittlestTokyo.glb'],
-    ['SpaceShipHallway', THREE_BASE+'space_ship_hallway.glb'],
-    ['DungeonWarkarma', THREE_BASE+'dungeon_warkarma.glb'],
-    ['Pool', THREE_BASE+'pool.glb'],
-    ['CollisionWorld', THREE_BASE+'collision-world.glb'],
-    ['BathDay', THREE_BASE+'bath_day.glb']
-  ],
-  'اشیاء': [
-    ['BoomBox', THREE_BASE+'BoomBox.glb'],
-    ['DamagedHelmet', THREE_BASE+'DamagedHelmet/DamagedHelmet.glb'],
-    ['SciFiHelmet', KHRONOS_BASE+'SciFiHelmet/glTF-Binary/SciFiHelmet.glb'],
-    ['Avocado', KHRONOS_BASE+'Avocado/glTF-Binary/Avocado.glb'],
-    ['CoffeeMug', THREE_BASE+'coffeeMug.glb'],
-    ['Gears', THREE_BASE+'gears.glb'],
-    ['Rolex', THREE_BASE+'rolex.glb'],
-    ['SteampunkCamera', THREE_BASE+'steampunk_camera.glb'],
-    ['Nefertiti', THREE_BASE+'Nefertiti/Nefertiti.glb'],
-    ['LeePerrySmith', THREE_BASE+'LeePerrySmith/LeePerrySmith.glb'],
-    ['SheenChair', THREE_BASE+'SheenChair.glb'],
-    ['AnimatedCube', KHRONOS_BASE+'AnimatedCube/glTF-Binary/AnimatedCube.glb'],
-    ['BoxAnimated', KHRONOS_BASE+'BoxAnimated/glTF-Binary/BoxAnimated.glb'],
-    ['DragonAttenuation', KHRONOS_BASE+'DragonAttenuation/glTF-Binary/DragonAttenuation.glb']
-  ],
-  'حیوانات': [
-    ['Fox', THREE_BASE+'Fox.glb'],
-    ['Horse', THREE_BASE+'Horse.glb'],
-    ['Parrot', THREE_BASE+'Parrot.glb'],
-    ['Stork', THREE_BASE+'Stork.glb'],
-    ['Flamingo', THREE_BASE+'Flamingo.glb'],
-    ['Duck', THREE_BASE+'duck.glb'],
-    ['BarramundiFish', KHRONOS_BASE+'BarramundiFish/glTF-Binary/BarramundiFish.glb']
-  ]
-};
-
-// افزودن مدل‌های واقعی
-Object.keys(REAL_MODELS).forEach(cat => {
-  REAL_MODELS[cat].forEach(([name, url]) => {
-    MODELS.push({ name, cat, emoji: emojiFor(cat), urls: [url] });
+let db = null;
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('nexai_models_db', 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('models')) {
+        db.createObjectStore('models', { keyPath: 'name' });
+      }
+    };
+    req.onsuccess = () => { db = req.result; resolve(db); };
+    req.onerror = () => reject(req.error);
   });
-});
-
-// افزودن نسخه‌های جایگزین برای رسیدن به تعداد بالا
-const CATEGORIES = ['ربات','انسان','تفنگ','ماشین','هواپیما','هلیکوپتر','ساختمان','اشیاء','حیوانات'];
-const TARGET_PER_CAT = 33;
-
-const VARIANT_BASE = {
-  'ربات': THREE_BASE+'RobotExpressive/RobotExpressive.glb',
-  'انسان': THREE_BASE+'Soldier.glb',
-  'تفنگ': THREE_BASE+'Gun/Gun.glb',
-  'ماشین': KHRONOS_BASE+'CarConcept/glTF-Binary/CarConcept.glb',
-  'هواپیما': THREE_BASE+'PrimaryIonDrive.glb',
-  'هلیکوپتر': THREE_BASE+'helicopter.glb',
-  'ساختمان': THREE_BASE+'LittlestTokyo.glb',
-  'اشیاء': KHRONOS_BASE+'Avocado/glTF-Binary/Avocado.glb',
-  'حیوانات': THREE_BASE+'Fox.glb'
-};
-
-CATEGORIES.forEach(cat => {
-  let count = MODELS.filter(m => m.cat === cat).length;
-  let i = 1;
-  while (count < TARGET_PER_CAT) {
-    MODELS.push({
-      name: cat + ' ' + i,
-      cat: cat,
-      emoji: emojiFor(cat),
-      urls: [VARIANT_BASE[cat]]
-    });
-    count++; i++;
-  }
-});
-
-function emojiFor(cat){
-  return {'ربات':'🤖','انسان':'🧍','تفنگ':'🔫','ماشین':'🚗','هواپیما':'✈️','هلیکوپتر':'🚁','ساختمان':'🏢','اشیاء':'📦','حیوانات':'🦊'}[cat] || '📦';
+}
+function saveModelFile(name, arrayBuffer) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('models', 'readwrite');
+    const store = tx.objectStore('models');
+    const req = store.put({ name, data: arrayBuffer, savedAt: Date.now() });
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+function loadSavedModels() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('models', 'readonly');
+    const store = tx.objectStore('models');
+    const req = store.getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+function deleteSavedModel(name) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('models', 'readwrite');
+    const store = tx.objectStore('models');
+    const req = store.delete(name);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
 }
 
 // ============================================================
@@ -234,11 +169,29 @@ function setupScene(){
 
   renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
   addEventListener('pointerup',()=>dragging=false);
-  addEventListener('pointermove',e=>{if(!dragging)return;targetYaw-=(e.clientX-lastX)*0.008;targetPitch-=(e.clientY-lastY)*0.006;targetPitch=Math.max(-0.2,Math.min(1.2,targetPitch));lastX=e.clientX;lastY=e.clientY;});
-  renderer.domElement.addEventListener('wheel',e=>{targetDist=Math.max(2,Math.min(20,targetDist+e.deltaY*0.01));e.preventDefault();},{passive:false});
-  renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStartDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchStartDistTarget=targetDist;}},{passive:true});
-  renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);targetDist=Math.max(2,Math.min(20,pinchStartDistTarget*(pinchStartDist/d)));}},{passive:true});
-
+  addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    targetYaw-=(e.clientX-lastX)*0.008;
+    targetPitch-=(e.clientY-lastY)*0.006;
+    targetPitch=Math.max(-0.2,Math.min(1.2,targetPitch));
+    lastX=e.clientX; lastY=e.clientY;
+  });
+  renderer.domElement.addEventListener('wheel',e=>{
+    targetDist=Math.max(2,Math.min(20,targetDist+e.deltaY*0.01));
+    e.preventDefault();
+  },{passive:false});
+  renderer.domElement.addEventListener('touchstart',e=>{
+    if(e.touches.length===2){
+      pinchStartDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      pinchStartDistTarget=targetDist;
+    }
+  },{passive:true});
+  renderer.domElement.addEventListener('touchmove',e=>{
+    if(e.touches.length===2){
+      const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      targetDist=Math.max(2,Math.min(20,pinchStartDistTarget*(pinchStartDist/d)));
+    }
+  },{passive:true});
   clock=new THREE.Clock(); animate();
 }
 
@@ -246,6 +199,12 @@ document.getElementById('zoomIn').onclick=()=>{targetDist=Math.max(2,targetDist-
 document.getElementById('zoomOut').onclick=()=>{targetDist=Math.min(20,targetDist+0.8);};
 document.getElementById('resetCam').onclick=()=>{targetYaw=0.6;targetPitch=0.25;targetDist=6;};
 document.getElementById('toggleRotate').onclick=()=>{autoRotate=!autoRotate;document.getElementById('toggleRotate').style.background=autoRotate?'rgba(37,99,235,.35)':'rgba(10,18,30,.85)';};
+
+// ============================================================
+// مدل‌ها
+// ============================================================
+const MODELS = [];
+let savedModels = [];
 
 // ============================================================
 // نمایش مدل
@@ -269,6 +228,17 @@ function selectModel(item,cardEl){
   log(`بارگذاری ${item.name}...`,'info'); setBadge('بارگذاری...');
 
   const loader=new THREE.GLTFLoader();
+
+  // اگر مدل ذخیره‌شده در IndexedDB است
+  if (item.savedData) {
+    loader.parse(item.savedData, '', (gltf) => onModelLoaded(gltf, item), (e) => {
+      log('❌ خطا در پردازش مدل', 'err');
+      setBadge('ناموفق', 'err');
+    });
+    return;
+  }
+
+  // بارگذاری از لینک
   let idx=0;
   const tryNext=()=>{
     if(idx>=item.urls.length){
@@ -333,7 +303,7 @@ const drawerHead=document.getElementById('drawerHead');
 const tabsEl=document.getElementById('tabs');
 const gridEl=document.getElementById('grid');
 let activeCat='همه';
-const CATS=['همه','ربات','انسان','تفنگ','ماشین','هواپیما','هلیکوپتر','ساختمان','اشیاء','حیوانات'];
+const CATS=['همه','گوشی','ربات','تفنگ','ماشین','ساختمان'];
 
 function renderTabs(){
   tabsEl.innerHTML='';
@@ -348,12 +318,28 @@ function renderTabs(){
 function renderGrid(){
   gridEl.innerHTML='';
   const list=MODELS.filter(m=>activeCat==='همه'||m.cat===activeCat);
-  list.slice(0,300).forEach(item=>{
+  if(list.length===0){
+    gridEl.innerHTML='<div style="padding:16px;font-size:11px;color:#8fa3c4;text-align:center">مدلی در این دسته نیست</div>';
+    return;
+  }
+  list.forEach(item=>{
     const card=document.createElement('div');
     card.className='card'+(item.name===activeCardId?' active':'');
     card.dataset.id=item.name;
-    card.innerHTML=`<div class="thumb">${item.emoji}</div><div class="name">${item.name}</div><div class="cat">${item.cat}</div>`;
-    card.onclick=()=>selectModel(item,card);
+    card.innerHTML=`
+      ${item.fromPhone ? `<button class="del" data-del="${item.name}">×</button>` : ''}
+      <div class="thumb">${item.emoji}</div>
+      <div class="name">${item.name}</div>
+      <div class="cat">${item.cat}</div>
+    `;
+    card.onclick=(e)=>{
+      if(e.target.classList.contains('del')){
+        e.stopPropagation();
+        deletePhoneModel(item.name);
+        return;
+      }
+      selectModel(item,card);
+    };
     gridEl.appendChild(card);
   });
 }
@@ -361,14 +347,71 @@ function renderGrid(){
 let drawerOpen=false;
 drawerHead.onclick=()=>{drawerOpen=!drawerOpen;drawer.classList.toggle('open',drawerOpen);};
 
+// ============================================================
+// انتخاب فایل از گوشی
+// ============================================================
+document.getElementById('pickFromPhone').onclick=()=>{
+  document.getElementById('fileInput').click();
+};
+
+document.getElementById('fileInput').onchange=async (e)=>{
+  const files = Array.from(e.target.files);
+  if (files.length === 0) return;
+  log(`در حال ذخیره ${files.length} فایل...`,'info');
+  setBadge('در حال ذخیره');
+  let successCount = 0;
+  for (const file of files) {
+    try {
+      const buf = await file.arrayBuffer();
+      const name = file.name.replace(/\.(glb|gltf)$/i, '');
+      await saveModelFile(name, buf);
+      successCount++;
+      log(`✅ ${file.name} ذخیره شد`,'ok');
+    } catch (err) {
+      log(`❌ خطا: ${file.name}`,'err');
+    }
+  }
+  e.target.value = '';
+  await refreshSavedModels();
+  setBadge(`${successCount} مدل ذخیره شد`,'ok');
+};
+
+async function refreshSavedModels() {
+  savedModels = await loadSavedModels();
+  // حذف مدل‌های گوشی قبلی از MODELS
+  for (let i = MODELS.length - 1; i >= 0; i--) {
+    if (MODELS[i].fromPhone) MODELS.splice(i, 1);
+  }
+  // افزودن مدل‌های ذخیره‌شده
+  savedModels.forEach(m => {
+    MODELS.push({
+      name: m.name,
+      cat: 'گوشی',
+      emoji: '📱',
+      fromPhone: true,
+      savedData: m.data
+    });
+  });
+  renderTabs();
+  renderGrid();
+}
+
+async function deletePhoneModel(name) {
+  await deleteSavedModel(name);
+  await refreshSavedModels();
+  log(`🗑 ${name} حذف شد`, 'warn');
+}
+
+// ============================================================
+// لینک دستی
+// ============================================================
 document.getElementById('loadCustom').onclick=()=>{
   const url=document.getElementById('customUrl').value.trim();
   if(!url){log('لینک خالی است.','warn');return;}
-  if(currentModel){scene.remove(currentModel);currentModel=null;mixer=null;}
-  infoBox.style.display='none';
-  log('بارگذاری لینک دستی...','info'); setBadge('بارگذاری...');
-  const loader=new THREE.GLTFLoader();
-  loader.load(url,(gltf)=>onModelLoaded(gltf,{name:'لینک دستی'}),null,()=>{log('❌ لود نشد','err');setBadge('ناموفق','err');});
+  MODELS.push({name:'لینک: '+url.split('/').pop(), cat:'لینک', emoji:'🔗', urls:[url]});
+  renderTabs(); renderGrid();
+  log('مدل به لیست اضافه شد. روی کارت بزن.','ok');
+  document.getElementById('customUrl').value='';
 };
 
 // ============================================================
@@ -380,9 +423,9 @@ document.getElementById('loadCustom').onclick=()=>{
   catch(e){setBadge('خطا','err');log('❌ کتابخانه‌ها لود نشدند.','err');return;}
   try{
     setupScene(); setBadge('آماده','ok');
-    log(`✅ ${MODELS.length} مدل آماده است.`,'ok');
-    renderTabs(); renderGrid();
-    document.getElementById('loadCustom').disabled=false;
+    await openDB();
+    await refreshSavedModels();
+    log(`📱 ${savedModels.length} مدل گوشی + دکمه فروشگاه آماده است.`,'ok');
   }catch(e){setBadge('خطا','err');log('❌ '+e.message,'err');}
 })();
 
